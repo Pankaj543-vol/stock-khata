@@ -61,6 +61,8 @@ td.sl{text-align:center;color:var(--mut);font-size:13px;width:36px}
 td.lf{background:var(--ok);color:var(--okink);text-align:right;padding:0 10px;font-weight:600;white-space:nowrap}
 td.lf.low{background:var(--bad);color:var(--badink)}
 td.rm{background:var(--room)}
+th.dt{background:var(--th)}
+td.dt{font-size:13px;line-height:1.3;white-space:nowrap;padding:0 8px;color:var(--mut)}
 td.rm select{color:var(--roomink)}
 .del{border:0;background:transparent;color:var(--mut);width:44px;height:44px;font-size:13px}
 .del.sure{color:#fff;background:var(--badink);border-radius:8px;width:auto;padding:0 8px;font-size:13px}
@@ -184,7 +186,9 @@ const cur=()=>S.settings.layout[page][sub];
 const tabs=pg=>S.settings.subs[pg];
 const pageL=id=>S.settings.pages[id]||(allPages().find(p=>p.id===id)||{l:''}).l;
 const colL=(sec,k,def)=>(S.settings.cols[sec]||{})[k]||def;
-const EXTRA=[{k:'left',l:'এখন আছে'},{k:'room',l:'রুম'}];
+const EXTRA=[{k:'left',l:'এখন আছে'},{k:'inAt',l:'মাল এল কবে'},{k:'outAt',l:'বিক্রি কবে'},{k:'room',l:'রুম'}];
+function fmtT(iso){if(!iso)return '';const t=new Date(iso);if(isNaN(t))return '';const h=t.getHours(),m=t.getMinutes(),pd=h<4?'রাত':h<12?'সকাল':h<16?'দুপুর':h<18?'বিকেল':h<20?'সন্ধ্যা':'রাত',h12=h%12||12;
+return bn(String(t.getDate()).padStart(2,'0')+'/'+String(t.getMonth()+1).padStart(2,'0')+'/'+t.getFullYear())+'<br>'+pd+' '+bn(h12+':'+String(m).padStart(2,'0'))}
 const $=id=>document.getElementById(id);
 const status=t=>{$('status').textContent=t};
 const cache=()=>{try{localStorage.setItem('stockApp',JSON.stringify(S));return true}catch(e){const w=document.getElementById('warn');if(w)w.hidden=false;return false}};
@@ -227,19 +231,20 @@ else p.innerHTML='';
 }
 function renderTable(){
 const id=cur(),cols=colsOf(id),rows=S.sec[id].rows,q=$('q').value.trim().toLowerCase();
-let h='<thead><tr><th>#</th>'+cols.map(c=>'<th class="'+(c.n?'n':'')+'" style="min-width:'+c.w+'px">'+esc(colL(id,c.k,c.l))+'</th>').join('')+'<th class="n lf" style="min-width:90px">'+esc(colL(id,'left','এখন আছে'))+'</th><th class="rm" style="min-width:110px">'+esc(colL(id,'room','রুম'))+'</th><th></th></tr></thead><tbody>';
+let h='<thead><tr><th>#</th>'+cols.map(c=>'<th class="'+(c.n?'n':'')+'" style="min-width:'+c.w+'px">'+esc(colL(id,c.k,c.l))+'</th>').join('')+'<th class="n lf" style="min-width:90px">'+esc(colL(id,'left','এখন আছে'))+'</th><th class="dt" style="min-width:110px">'+esc(colL(id,'inAt','মাল এল কবে'))+'</th><th class="dt" style="min-width:110px">'+esc(colL(id,'outAt','বিক্রি কবে'))+'</th><th class="rm" style="min-width:110px">'+esc(colL(id,'room','রুম'))+'</th><th></th></tr></thead><tbody>';
 let shown=0,kinds=0,low=0;
 rows.forEach((r,i)=>{
 const lv=left(r);if(lv!==null){kinds++;if(lv<=2)low++}
 if(!rowMatch(r,q))return;shown++;
 h+='<tr data-r="'+r.id+'"><td class="sl">'+bn(i+1)+'</td>'+cols.map(c=>'<td class="'+(c.n?'n':'')+'"><input data-k="'+c.k+'" value="'+esc(r[c.k])+'"'+(c.n?' inputmode="decimal"':'')+' aria-label="'+esc(colL(id,c.k,c.l))+'"></td>').join('')+
 '<td class="lf'+(lv!==null&&lv<=2?' low':'')+'">'+(lv===null?'':bn(lv)+(lv<=2?' · কম':''))+'</td>'+
+'<td class="dt" data-t="inAt">'+fmtT(r.inAt)+'</td><td class="dt" data-t="outAt">'+fmtT(r.outAt)+'</td>'+
 '<td class="rm"><select data-k="room" aria-label="রুম"><option value=""></option>'+S.settings.rooms.map((rn,j)=>'<option value="'+j+'"'+(String(r.room)===String(j)?' selected':'')+'>'+esc(rn)+'</option>').join('')+'</select></td>'+
 '<td><button class="del" data-del="'+r.id+'" aria-label="লাইন মুছুন">মুছুন</button></td></tr>';
 });
 h+='</tbody>';
 $('tbl').innerHTML=h;
-if(!shown)$('tbl').insertAdjacentHTML('beforeend','<tbody><tr><td colspan="'+(cols.length+4)+'" class="empty">'+(q?'এই নামে কিছু পাওয়া যায়নি':'কোনো লাইন নেই। নিচের বোতাম চেপে যোগ করুন।')+'</td></tr></tbody>');
+if(!shown)$('tbl').insertAdjacentHTML('beforeend','<tbody><tr><td colspan="'+(cols.length+6)+'" class="empty">'+(q?'এই নামে কিছু পাওয়া যায়নি':'কোনো লাইন নেই। নিচের বোতাম চেপে যোগ করুন।')+'</td></tr></tbody>');
 $('stat').innerHTML='লেখা আছে <b>'+bn(kinds)+'</b> রকম মাল'+(low?' · <span class="low">কম আছে '+bn(low)+'টা</span>':'');
 }
 function updRow(tr,r){
@@ -292,11 +297,16 @@ if(e.target.closest('#add')){const id=cur(),r={id:uid()};S.sec[id].rows.push(r);
 function onEdit(e){
 const el=e.target.closest('[data-k]');if(!el)return;
 const tr=el.closest('tr'),id=cur(),r=S.sec[id].rows.find(x=>x.id===tr.dataset.r);if(!r)return;
-r[el.dataset.k]=el.value;if(el.dataset.k==='total'||el.dataset.k==='sold')updRow(tr,r);
+const k=el.dataset.k;
+if(e.type==='change'&&(k==='total'||k==='sold')){const before=parseFloat(el.dataset.prev)||0,now=parseFloat(el.value);
+if(!isNaN(now)&&now>before){const f=k==='total'?'inAt':'outAt';r[f]=new Date().toISOString();const c=tr.querySelector('td[data-t="'+f+'"]');if(c)c.innerHTML=fmtT(r[f])}
+el.dataset.prev=el.value}
+r[k]=el.value;if(el.dataset.k==='total'||el.dataset.k==='sold')updRow(tr,r);
 save(id);
 }
 $('tbl').addEventListener('input',onEdit);
 $('tbl').addEventListener('change',onEdit);
+$('tbl').addEventListener('focusin',e=>{const el=e.target.closest('input[data-k="total"],input[data-k="sold"]');if(el)el.dataset.prev=el.value});
 $('tbl').addEventListener('focusout',()=>{setTimeout(()=>{if(dirtyView&&!$('tbl').contains(document.activeElement))renderTable()},50)});
 $('q').addEventListener('input',renderTable);
 
