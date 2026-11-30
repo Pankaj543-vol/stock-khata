@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>স্টক খাতা</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e4f5c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/*
+VOICE: a shopkeeper's ledger — plain, quick, big tap targets, Bengali first.
+IDEA: the shop's stock khata (register) with one tab per shelf type.
+PICTURE: the working table itself, right under the title.
+COLOUR and TYPE: petrol-teal header, engine-oil orange accent, white ledger; Hind Siliguri.
+LAYOUT: phone = bottom nav; laptop = left sidebar, wide table.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f6,#101618);--card:light-dark(#ffffff,#172024);--ink:light-dark(#14201f,#e9efee);--mut:light-dark(#5d6b6a,#97a6a5);
+--line:light-dark(#dde4e3,#26333a);--head:light-dark(#0e4f5c,#0b3c46);--onhead:#ffffff;--acc:#e8641c;--acc-bg:light-dark(#fdeadf,#3a2114);
+--th:light-dark(#e6f0f1,#1d2b30);--ok:light-dark(#e3f4ea,#163126);--okink:light-dark(#196a3b,#7fd6a2);--bad:light-dark(#fde5e3,#3d1a18);--badink:light-dark(#b42318,#ff9b90);
+--room:light-dark(#fff5d6,#33290f);--roomink:light-dark(#7a5500,#f2c75c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Siliguri","Noto Sans Bengali","Nirmala UI","Vrinda",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.side{display:none}
+.main{flex:1;display:flex;flex-direction:column;padding-bottom:76px}
+header{background:var(--head);color:var(--onhead);padding:14px 16px 12px}
+.hrow{display:flex;align-items:center;gap:10px}
+.brand{font-size:13px;opacity:.85;margin:0}
+h1{margin:0;font-size:24px;line-height:1.15;font-weight:600}
+.date{margin-left:auto;font-size:13px;opacity:.9;text-align:right}
+.gear{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:10px;height:44px;padding:0 12px;font-size:15px;white-space:nowrap}
+.subs{display:flex;gap:4px;overflow-x:auto;padding:10px 12px 0;background:var(--card);border-bottom:1px solid var(--line)}
+.sub{flex:none;border:0;background:transparent;padding:10px 14px;border-bottom:3px solid transparent;color:var(--mut);font-size:16px;white-space:nowrap}
+.sub.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+.addsub{flex:none;border:1px dashed var(--acc);color:var(--acc);background:transparent;border-radius:8px;margin:4px 6px 6px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.nb.plus{color:var(--acc)}
+.dangerbtn{height:44px;border-radius:10px;border:1px solid var(--badink);color:var(--badink);background:transparent;padding:0 14px;margin:6px 6px 0 0}
+.pen{flex:none;border:0;background:transparent;color:var(--mut);padding:10px;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px}
+.search{flex:1 1 200px;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);font-size:16px}
+.stat{font-size:14px;color:var(--mut)}
+.stat b{color:var(--ink);font-weight:600}
+.stat .low{color:var(--badink)}
+.wrap{margin:0 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{background:var(--th);font-weight:600;font-size:14px;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0}
+th.n,td.n input{text-align:right}
+th.lf{background:var(--ok);color:var(--okink)}
+th.rm{background:var(--room);color:var(--roomink)}
+td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;height:46px}
+td:last-child{border-right:0}
+td input,td select{width:100%;height:46px;border:0;background:transparent;padding:0 8px;font-size:16px;outline:none}
+td input:focus,td select:focus{background:var(--acc-bg);box-shadow:inset 0 0 0 2px var(--acc)}
+td.sl{text-align:center;color:var(--mut);font-size:13px;width:36px}
+td.lf{background:var(--ok);color:var(--okink);text-align:right;padding:0 10px;font-weight:600;white-space:nowrap}
+td.lf.low{background:var(--bad);color:var(--badink)}
+td.rm{background:var(--room)}
+td.rm select{color:var(--roomink)}
+.del{border:0;background:transparent;color:var(--mut);width:44px;height:44px;font-size:13px}
+.del.sure{color:#fff;background:var(--badink);border-radius:8px;width:auto;padding:0 8px;font-size:13px}
+.add{margin:12px;height:48px;border:2px dashed var(--acc);background:transparent;color:var(--acc);border-radius:12px;font-weight:600;font-size:16px}
+.empty{padding:28px 16px;text-align:center;color:var(--mut)}
+.note{margin:4px 14px 14px;font-size:13px;color:var(--mut)}
+nav.bot{position:fixed;left:0;right:0;bottom:0;display:flex;overflow-x:auto;background:var(--card);border-top:1px solid var(--line);z-index:5}
+.nb{flex:1 0 66px;border:0;background:transparent;padding:8px 0 10px;color:var(--mut);font-size:14px;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nb svg{width:24px;height:24px}
+.nb.on{color:var(--acc);font-weight:600}
+.panel{margin:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.panel h2{margin:0 0 10px;font-size:18px}
+.panel label{display:flex;align-items:center;gap:10px;margin:8px 0}
+.panel label span{width:120px;flex:none;color:var(--mut)}
+.panel h3{margin:14px 0 4px;font-size:15px;color:var(--mut);font-weight:500}
+.panel input{flex:1;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)}
+.btn{height:44px;border-radius:10px;border:0;background:var(--acc);color:#fff;padding:0 18px;font-weight:600}
+.btn2{height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;padding:0 18px}
+.st{font-size:12px;opacity:.85}
+.bk{display:flex;flex-wrap:wrap;gap:10px;margin:0 12px 8px}
+.bk .btn2{display:inline-flex;align-items:center;cursor:pointer}
+.warn{margin:10px 12px 0;padding:10px 12px;border-radius:10px;background:var(--bad);color:var(--badink);font-size:14px}
+.warn[hidden]{display:none}
+.lock{position:fixed;inset:0;z-index:50;background:var(--head);display:flex;align-items:center;justify-content:center;padding:20px}
+.lock[hidden]{display:none}
+.lbox{background:var(--card);color:var(--ink);border-radius:16px;padding:24px 20px;width:100%;max-width:360px;text-align:center}
+.lbox h2{margin:6px 0 14px;font-size:22px}
+.lshop{margin:0;color:var(--mut);font-size:15px}
+.lbox input{width:100%;height:50px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:20px;background:var(--bg);text-align:center;margin-bottom:12px}
+.lbox .btn{width:100%;height:50px;font-size:18px}
+.err{color:var(--badink);font-size:14px;min-height:20px;margin:8px 0 0}
+.lk{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:10px;height:44px;padding:0 10px;font-size:15px;white-space:nowrap}
+.lk[hidden]{display:none}
+@media(min-width:900px){
+.side{display:flex;flex-direction:column;width:210px;background:var(--card);border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh}
+.side .nb{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;border-radius:10px;font-size:17px;min-height:48px}
+.side .nb.on{background:var(--acc-bg)}
+.side p{margin:0 0 14px 14px;font-weight:600;color:var(--head)}
+nav.bot{display:none}
+.main{padding-bottom:20px}
+header{padding:20px 24px}
+.wrap,.bar,.add,.panel{margin-left:24px;margin-right:24px}
+.bar{padding:16px 0}
+.subs{padding:10px 24px 0}
+}
+@media(prefers-reduced-motion:no-preference){td input:focus{transition:background .15s}}
+</style>
+</head>
+<body>
+<div class="lock" id="lock"><div class="lbox"><p class="lshop" id="lshop">স্টক খাতা</p><h2 id="lh">খুলছে…</h2><form id="lform" hidden><input id="lpw" type="password" autocomplete="current-password" aria-label="পাসওয়ার্ড"><button class="btn" type="submit">খুলুন</button></form><p class="err" id="lerr"></p></div></div>
+<div class="app">
+<aside class="side" id="side"><p>স্টক খাতা</p></aside>
+<div class="main">
+<header>
+<div class="hrow">
+<div><p class="brand" id="brand">মবিল দোকান · স্টক খাতা</p><h1 id="ttl">মবিল</h1></div>
+<div class="date"><div id="today"></div><div class="st" id="status">খুলছে…</div></div>
+<button class="gear" id="gear">✎ হেডিং লিখুন</button><button class="lk" id="lockNow" hidden>লক করুন</button>
+</div>
+</header>
+<div class="subs" id="subs"></div>
+<p class="warn" id="warn" hidden>এই ফোনে লেখা জমা থাকছে না। Chrome-এ খুলুন, আর কাজ শেষে "ব্যাকআপ নিন" চাপুন।</p>
+<div id="panel"></div>
+<div class="bar">
+<input class="search" id="q" type="search" placeholder="খুঁজুন: নাম্বার, কোম্পানি, কালার…" aria-label="খুঁজুন">
+<div class="stat" id="stat"></div>
+</div>
+<div class="wrap"><table id="tbl"></table></div>
+<button class="add" id="add">+ নতুন লাইন যোগ করুন</button>
+<p class="note">"এখন আছে" নিজে থেকে হিসেব হয় (মোট − বিক্রি)। ২ পিস বা তার কম থাকলে লাল দেখাবে। লেখা নিজে থেকেই এই ফোনে সেভ হয়, ইন্টারনেট লাগে না।</p>
+<div class="bk"><button class="btn" id="bkout">ব্যাকআপ নিন</button><label class="btn2">ব্যাকআপ দিন<input type="file" id="bkin" accept=".json,application/json,text/plain" hidden></label></div>
+<p class="note" id="bkmsg">হিসেব অন্য ফোনে নিতে: এখানে "ব্যাকআপ নিন" চাপুন, ফাইলটা WhatsApp-এ পাঠান, অন্য ফোনে "ব্যাকআপ দিন" চেপে সেই ফাইলটা বেছে নিন।</p>
+</div>
+</div>
+<nav class="bot" id="bot"></nav>
+
+<script>
+{
+const ICON={
+box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>',
+plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+mobil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3H9zM8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9z"/><path d="M12 12c-1.2 1.5-1.8 2.4-1.8 3.2a1.8 1.8 0 0 0 3.6 0c0-.8-.6-1.7-1.8-3.2z"/></svg>',
+tyre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg>',
+battery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 4v3M17 4v3M7 13h3M15.5 11.5v3M14 13h3"/></svg>',
+parts:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>'};
+const NUM=(k,l,w)=>({k,l,n:1,w});
+const COLS={
+mobil:[{k:'model',l:'মডেল নাম্বার',w:150},NUM('price','দাম ₹',90),NUM('total','মোট ছিল',80),NUM('sold','বিক্রি',80)],
+tyre:[{k:'company',l:'কোম্পানি',w:120},{k:'model',l:'টায়ার নাম্বার',w:140},NUM('price','দাম ₹',90),NUM('total','মোট ছিল',80),NUM('sold','বিক্রি',80)],
+battery:[{k:'company',l:'কোম্পানি',w:120},{k:'model',l:'ব্যাটারি নাম্বার',w:140},NUM('price','দাম ₹',90),NUM('total','মোট ছিল',80),NUM('sold','বিক্রি',80)],
+generic:[{k:'name',l:'মালের নাম',w:140},{k:'model',l:'নাম্বার',w:120},NUM('price','দাম ₹',90),NUM('total','মোট ছিল',80),NUM('sold','বিক্রি',80)],
+parts:[{k:'part',l:'পার্টসের নাম',w:140},{k:'vehicle',l:'গাড়ির কোম্পানি',w:120},{k:'color',l:'কালার',w:90},NUM('price','দাম ₹',90),NUM('total','মোট ছিল',80),NUM('sold','বিক্রি',80)]};
+const PAGES=[{id:'mobil',l:'মবিল'},{id:'tyre',l:'টায়ার'},{id:'battery',l:'ব্যাটারি'},{id:'parts',l:'পার্টস'}];
+const SECMAP={mobil:['m1','m2','m3','m4'],tyre:['tyre','t2','t3','t4'],battery:['battery','b2','b3','b4'],parts:['parts','p2','p3','p4']};
+const STARTN={mobil:10,tyre:30,battery:10,parts:15};
+const SAFE=/^[a-z0-9_]{1,40}$/;
+const DEFSUB=['কোম্পানি ১','কোম্পানি ২','কোম্পানি ৩','কোম্পানি ৪'];
+const uid=()=>Math.random().toString(36).slice(2,10);
+const blank=n=>Array.from({length:n},()=>({id:uid()}));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+
+let S={settings:{shop:'মবিল দোকান',pages:{},cols:{},rooms:['রুম ১','রুম ২','রুম ৩','রুম ৪'],tabs:['মোতুল','কোম্পানি ২','কোম্পানি ৩','কোম্পানি ৪']},sec:{}};
+try{const c=JSON.parse(localStorage.getItem('stockApp')||'null');if(c&&c.sec)S=c}catch(e){}
+const ST=S.settings;if(typeof ST.shop!=='string')ST.shop='মবিল দোকান';if(!ST.pages||typeof ST.pages!=='object')ST.pages={};if(!ST.cols||typeof ST.cols!=='object')ST.cols={};
+if(!ST.subs||typeof ST.subs!=='object')ST.subs={};
+if(!Array.isArray(ST.extra))ST.extra=[];
+if(!ST.layout||typeof ST.layout!=='object')ST.layout={};
+for(const k in SECMAP){if(!Array.isArray(ST.layout[k])||!ST.layout[k].length)ST.layout[k]=SECMAP[k].slice();
+if(!Array.isArray(ST.subs[k])||ST.subs[k].length!==ST.layout[k].length)ST.subs[k]=k==='mobil'&&Array.isArray(ST.tabs)?ST.tabs.slice():ST.layout[k].map((x,i)=>DEFSUB[i]||('পেজ '+(i+1)))}
+const allPages=()=>PAGES.concat(S.settings.extra);
+const typeOf=s=>Object.keys(S.settings.layout).find(k=>S.settings.layout[k].includes(s));
+const colsOf=s=>COLS[typeOf(s)]||COLS.generic;
+function ensureSec(s){if(!S.sec[s]||!Array.isArray(S.sec[s].rows))S.sec[s]={rows:blank(STARTN[typeOf(s)]||10)}}
+const allSecs=()=>Object.values(S.settings.layout).flat();
+allSecs().forEach(ensureSec);
+
+let unsubs={},watchOne=null;const watchAll=()=>{if(watchOne)allSecs().forEach(id=>watchOne(id))};
+let page='mobil',sub=0,subIdx={},panel='',db=null,dirtyView=false;
+const cur=()=>S.settings.layout[page][sub];
+const tabs=pg=>S.settings.subs[pg];
+const pageL=id=>S.settings.pages[id]||(allPages().find(p=>p.id===id)||{l:''}).l;
+const colL=(sec,k,def)=>(S.settings.cols[sec]||{})[k]||def;
+const EXTRA=[{k:'left',l:'এখন আছে'},{k:'room',l:'রুম'}];
+const $=id=>document.getElementById(id);
+const status=t=>{$('status').textContent=t};
+const cache=()=>{try{localStorage.setItem('stockApp',JSON.stringify(S));return true}catch(e){const w=document.getElementById('warn');if(w)w.hidden=false;return false}};
+
+const d=new Date();
+$('today').textContent='আজ: '+bn(String(d.getDate()).padStart(2,'0'))+'/'+bn(String(d.getMonth()+1).padStart(2,'0'))+'/'+bn(d.getFullYear());
+
+function navHtml(){return allPages().map(p=>'<button class="nb'+(p.id===page?' on':'')+'" data-p="'+p.id+'">'+(ICON[p.id]||ICON.box)+'<span>'+esc(pageL(p.id))+'</span></button>').join('')+'<button class="nb plus" data-addpg="1">'+ICON.plus+'<span>নতুন পেজ</span></button>'}
+function left(r){const t=parseFloat(r.total),s=parseFloat(r.sold)||0;if(isNaN(t))return null;return Math.round((t-s)*100)/100}
+function rowMatch(r,q){if(!q)return true;return Object.values(r).join(' ').toLowerCase().includes(q)}
+
+function render(){
+dirtyView=false;
+$('ttl').textContent=pageL(page)+' · '+tabs(page)[sub];
+$('brand').textContent=(S.settings.shop||'দোকান')+' · স্টক খাতা';document.title=S.settings.shop||'স্টক খাতা';
+$('bot').innerHTML=navHtml();
+$('side').innerHTML='<p>'+esc(S.settings.shop||'স্টক খাতা')+'</p>'+navHtml();
+const sb=$('subs');
+{sb.style.display='flex';sb.innerHTML=tabs(page).map((t,i)=>'<button class="sub'+(i===sub?' on':'')+'" data-s="'+i+'">'+esc(t)+'</button>').join('')+'<button class="addsub" id="addsub">+ নতুন পেজ</button><button class="pen" id="ren" aria-label="নাম লিখুন">✎ নাম</button>'}
+
+renderPanel();renderTable();
+}
+function renderPanel(){
+const p=$('panel');
+if(panel==='restore'){p.innerHTML='<div class="panel"><h2>ব্যাকআপ দেবেন?</h2><p style="margin:0 0 10px">এই ফোনের এখনকার হিসেব মুছে গিয়ে ব্যাকআপ ফাইলের হিসেব বসবে। এটা আর ফেরানো যাবে না।</p><div style="display:flex;gap:8px"><button class="btn" id="dorestore">হ্যাঁ, ব্যাকআপ দিন</button><button class="btn2" id="norestore">না</button></div></div>'}
+else if(panel==='addsub'||panel==='addpage'){p.innerHTML='<div class="panel"><h2>'+(panel==='addsub'?esc(pageL(page))+'-এর ভেতরে নতুন পেজ':'নতুন বড় পেজ')+'</h2><label><span>পেজের নাম</span><input id="newname" placeholder="'+(panel==='addsub'?'যেমন: গাল্ফ':'যেমন: ফিল্টার')+'"></label><p class="err" id="adderr"></p><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="doadd">যোগ করুন</button><button class="btn2" data-close="1">বন্ধ</button></div></div>';setTimeout(()=>$('newname')&&$('newname').focus(),30)}
+else if(panel==='edit'){const id=cur(),cols=colsOf(id).concat(EXTRA);
+p.innerHTML='<div class="panel"><h2>হেডিং লিখুন</h2>'+
+'<label><span>দোকানের নাম</span><input data-f="shop" value="'+esc(S.settings.shop)+'"></label>'+
+'<label><span>এই পেজের নাম</span><input data-f="page" value="'+esc(pageL(page))+'"></label>'+
+'<label><span>এই ভেতরের পেজের নাম</span><input data-f="tab" value="'+esc(tabs(page)[sub])+'"></label>'+
+'<h3>কলামের হেডিং</h3>'+cols.map(c=>'<label><span>'+esc(c.l)+'</span><input data-col="'+c.k+'" value="'+esc(colL(id,c.k,c.l))+'"></label>').join('')+
+'<h3>রুমের নাম</h3>'+S.settings.rooms.map((r,i)=>'<label><span>রুম '+bn(i+1)+'</span><input data-room="'+i+'" value="'+esc(r)+'"></label>').join('')+
+'<h3>পেজ মুছুন</h3>'+(tabs(page).length>1?'<button class="dangerbtn" data-delsub="1">"'+esc(tabs(page)[sub])+'" পেজ মুছুন</button>':'')+(S.settings.extra.some(x=>x.id===page)?'<button class="dangerbtn" data-delpg="1">"'+esc(pageL(page))+'" বড় পেজ মুছুন</button>':'')+'<p style="margin:6px 0 0;font-size:13px;color:var(--mut)">পেজ মুছলে তার ভেতরের সব লেখাও মুছে যাবে।</p>'+
+'<h3>পাসওয়ার্ড লক</h3>'+(S.settings.lock?'<p style="margin:4px 0;font-size:14px;color:var(--okink)">লক চালু আছে। নতুন পাসওয়ার্ড দিলে বদলে যাবে।</p>':'<p style="margin:4px 0;font-size:14px;color:var(--mut)">লক এখন বন্ধ। পাসওয়ার্ড দিলে চালু হবে।</p>')+
+'<label><span>নতুন পাসওয়ার্ড</span><input type="password" autocomplete="new-password" data-pw="1"></label><label><span>আবার লিখুন</span><input type="password" autocomplete="new-password" data-pw="2"></label>'+
+(S.settings.lock?'<button class="btn2" data-pwoff="1" style="margin-top:4px">লক বন্ধ করুন</button>':'')+'<p class="err" id="pwerr"></p>'+
+'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-save="edit">সেভ করুন</button><button class="btn2" data-close="1">বন্ধ</button></div></div>'}
+else p.innerHTML='';
+}
+function renderTable(){
+const id=cur(),cols=colsOf(id),rows=S.sec[id].rows,q=$('q').value.trim().toLowerCase();
+let h='<thead><tr><th>#</th>'+cols.map(c=>'<th class="'+(c.n?'n':'')+'" style="min-width:'+c.w+'px">'+esc(colL(id,c.k,c.l))+'</th>').join('')+'<th class="n lf" style="min-width:90px">'+esc(colL(id,'left','এখন আছে'))+'</th><th class="rm" style="min-width:110px">'+esc(colL(id,'room','রুম'))+'</th><th></th></tr></thead><tbody>';
+let shown=0,kinds=0,low=0;
+rows.forEach((r,i)=>{
+const lv=left(r);if(lv!==null){kinds++;if(lv<=2)low++}
+if(!rowMatch(r,q))return;shown++;
+h+='<tr data-r="'+r.id+'"><td class="sl">'+bn(i+1)+'</td>'+cols.map(c=>'<td class="'+(c.n?'n':'')+'"><input data-k="'+c.k+'" value="'+esc(r[c.k])+'"'+(c.n?' inputmode="decimal"':'')+' aria-label="'+esc(colL(id,c.k,c.l))+'"></td>').join('')+
+'<td class="lf'+(lv!==null&&lv<=2?' low':'')+'">'+(lv===null?'':bn(lv)+(lv<=2?' · কম':''))+'</td>'+
+'<td class="rm"><select data-k="room" aria-label="রুম"><option value=""></option>'+S.settings.rooms.map((rn,j)=>'<option value="'+j+'"'+(String(r.room)===String(j)?' selected':'')+'>'+esc(rn)+'</option>').join('')+'</select></td>'+
+'<td><button class="del" data-del="'+r.id+'" aria-label="লাইন মুছুন">মুছুন</button></td></tr>';
+});
+h+='</tbody>';
+$('tbl').innerHTML=h;
+if(!shown)$('tbl').insertAdjacentHTML('beforeend','<tbody><tr><td colspan="'+(cols.length+4)+'" class="empty">'+(q?'এই নামে কিছু পাওয়া যায়নি':'কোনো লাইন নেই। নিচের বোতাম চেপে যোগ করুন।')+'</td></tr></tbody>');
+$('stat').innerHTML='লেখা আছে <b>'+bn(kinds)+'</b> রকম মাল'+(low?' · <span class="low">কম আছে '+bn(low)+'টা</span>':'');
+}
+function updRow(tr,r){
+const td=tr.querySelector('td.lf'),lv=left(r);
+td.className='lf'+(lv!==null&&lv<=2?' low':'');td.textContent=lv===null?'':bn(lv)+(lv<=2?' · কম':'');
+const id=cur();let kinds=0,low=0;for(const x of S.sec[id].rows){const v=left(x);if(v!==null){kinds++;if(v<=2)low++}}
+$('stat').innerHTML='লেখা আছে <b>'+bn(kinds)+'</b> রকম মাল'+(low?' · <span class="low">কম আছে '+bn(low)+'টা</span>':'');
+}
+
+const timers={},busy={},again={},pending={};
+function save(id){status(cache()?'এই ফোনে সেভ হয়েছে':'সেভ হয়নি')}
+
+document.addEventListener('click',e=>{
+const nb=e.target.closest('.nb[data-p]');if(nb){subIdx[page]=sub;page=nb.dataset.p;sub=subIdx[page]||0;panel='';$('q').value='';render();window.scrollTo(0,0);return}
+const sb=e.target.closest('.sub');if(sb){sub=+sb.dataset.s;panel='';$('q').value='';render();return}
+if(e.target.closest('#ren')||e.target.closest('#gear')||e.target.closest('#brand')){panel=panel==='edit'?'':'edit';renderPanel();if(panel)$('panel').scrollIntoView({block:'start'});return}
+if(e.target.closest('[data-close]')){panel='';renderPanel();return}
+if(e.target.closest('#addsub')){panel='addsub';renderPanel();return}
+if(e.target.closest('[data-addpg]')){panel='addpage';renderPanel();try{window.scrollTo(0,0)}catch(e){}return}
+if(e.target.closest('#doadd')){const nm=$('newname').value.trim();if(!nm){$('adderr').textContent='একটা নাম লিখুন';return}
+if(panel==='addsub'){const sid=page.slice(0,2).replace(/[^a-z0-9]/g,'x')+'_'+uid();S.settings.layout[page].push(sid);S.settings.subs[page].push(nm);ensureSec(sid);sub=S.settings.layout[page].length-1}
+else{const pid='x_'+uid(),sid=pid+'_1';S.settings.extra.push({id:pid,l:nm});S.settings.layout[pid]=[sid];S.settings.subs[pid]=['পেজ ১'];ensureSec(sid);subIdx[page]=sub;page=pid;sub=0}
+panel='';save('settings');save(cur());watchAll();render();return}
+const ds=e.target.closest('[data-delsub],[data-delpg]');
+if(ds){if(!ds.dataset.sure){ds.dataset.sure='1';ds.textContent='নিশ্চিত? আবার চাপুন';return}
+const gone=[];
+if(ds.dataset.delsub){gone.push(cur());S.settings.layout[page].splice(sub,1);S.settings.subs[page].splice(sub,1);sub=0}
+else{gone.push(...S.settings.layout[page]);delete S.settings.layout[page];delete S.settings.subs[page];S.settings.extra=S.settings.extra.filter(x=>x.id!==page);delete S.settings.pages[page];page='mobil';sub=0}
+for(const g of gone){delete S.sec[g];delete S.settings.cols[g];if(db)db.doc('stock/'+g).delete().catch(()=>{});if(unsubs[g]){unsubs[g]();delete unsubs[g]}}
+panel='';save('settings');render();return}
+const sv=e.target.closest('[data-save]');
+if(sv){const P=$('panel'),pw1=P.querySelector('[data-pw="1"]'),pw2=P.querySelector('[data-pw="2"]');
+if(pw1&&pw1.value){if(pw1.value.length<4){$('pwerr').textContent='পাসওয়ার্ড অন্তত ৪ অক্ষরের দিন';return}if(pw1.value!==pw2.value){$('pwerr').textContent='দুটো পাসওয়ার্ড মিলছে না';return}
+const v=pw1.value;hash(v).then(h=>{S.settings.lock=h;try{sessionStorage.setItem('stockUnlocked',h)}catch(e){}save('settings');gate()})}
+const id=cur(),g=f=>{const x=P.querySelector('[data-f="'+f+'"]');return x?x.value.trim():null};
+const shop=g('shop');if(shop!==null)S.settings.shop=shop;
+const pg=g('page');if(pg!==null){if(pg&&pg!==(allPages().find(p=>p.id===page)||{}).l)S.settings.pages[page]=pg;else delete S.settings.pages[page]}
+const tb=g('tab');if(tb)tabs(page)[sub]=tb;
+const cm=S.settings.cols[id]||{};P.querySelectorAll('[data-col]').forEach(x=>{const v=x.value.trim();if(v)cm[x.dataset.col]=v;else delete cm[x.dataset.col]});S.settings.cols[id]=cm;
+P.querySelectorAll('[data-room]').forEach(x=>{S.settings.rooms[+x.dataset.room]=x.value.trim()||('রুম '+bn(+x.dataset.room+1))});
+panel='';save('settings');render();return}
+const off=e.target.closest('[data-pwoff]');
+if(off){if(off.dataset.sure){S.settings.lock='';save('settings');panel='';render();gate()}else{off.dataset.sure='1';off.textContent='নিশ্চিত? আবার চাপুন';off.style.color='var(--badink)'}return}
+if(e.target.closest('#lockNow')){try{sessionStorage.removeItem('stockUnlocked')}catch(e){}panel='';render();gate();return}
+const del=e.target.closest('[data-del]');
+if(del){if(del.classList.contains('sure')){const id=cur();S.sec[id].rows=S.sec[id].rows.filter(r=>r.id!==del.dataset.del);save(id);renderTable()}
+else{del.classList.add('sure');del.textContent='নিশ্চিত?';setTimeout(()=>{if(del.isConnected){del.classList.remove('sure');del.textContent='মুছুন'}},3000)}return}
+if(e.target.closest('#add')){const id=cur(),r={id:uid()};S.sec[id].rows.push(r);$('q').value='';save(id);renderTable();const tr=document.querySelector('tr[data-r="'+r.id+'"] input');if(tr){tr.focus();tr.scrollIntoView({block:'center'})}}
+});
+function onEdit(e){
+const el=e.target.closest('[data-k]');if(!el)return;
+const tr=el.closest('tr'),id=cur(),r=S.sec[id].rows.find(x=>x.id===tr.dataset.r);if(!r)return;
+r[el.dataset.k]=el.value;if(el.dataset.k==='total'||el.dataset.k==='sold')updRow(tr,r);
+save(id);
+}
+$('tbl').addEventListener('input',onEdit);
+$('tbl').addEventListener('change',onEdit);
+$('tbl').addEventListener('focusout',()=>{setTimeout(()=>{if(dirtyView&&!$('tbl').contains(document.activeElement))renderTable()},50)});
+$('q').addEventListener('input',renderTable);
+
+async function hash(t){const str='stockapp:'+t;let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return 'o'+(h2>>>0).toString(16)+(h1>>>0).toString(16)}
+let known=!!S.settings.lock;
+function gate(){
+const L=S.settings.lock,un=(()=>{try{return sessionStorage.getItem('stockUnlocked')}catch(e){return null}})();
+const locked=!known||(L&&un!==L);
+$('lock').hidden=!locked;document.querySelector('.app').inert=locked;$('bot').inert=locked;
+$('lockNow').hidden=!L;$('lshop').textContent=S.settings.shop||'স্টক খাতা';
+if(locked){const wait=!known;$('lh').textContent=wait?'খুলছে…':'পাসওয়ার্ড দিন';$('lform').hidden=wait;if(!wait)setTimeout(()=>$('lpw').focus(),50)}
+}
+$('lform').addEventListener('submit',async e=>{e.preventDefault();const v=$('lpw').value;if(!v)return;
+const h=await hash(v);if(h===S.settings.lock){try{sessionStorage.setItem('stockUnlocked',h)}catch(e){}$('lpw').value='';$('lerr').textContent='';gate()}
+else{$('lerr').textContent='পাসওয়ার্ড ভুল হয়েছে, আবার দিন';$('lpw').value='';$('lpw').focus()}});
+const markKnown=()=>{if(!known){known=true;gate()}};
+known=true;
+render();gate();
+status('এই ফোনে সেভ থাকে');
+try{localStorage.setItem('stockTest','1');localStorage.removeItem('stockTest')}catch(e){$('warn').hidden=false}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+$('bkout').addEventListener('click',()=>{
+const dt=new Date(),ds=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+const blob=new Blob([JSON.stringify({app:'stock-khata',v:1,saved:dt.toISOString(),data:S})],{type:'application/json'});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='stock-backup-'+ds+'.json';document.body.appendChild(a);a.click();
+setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+$('bkmsg').textContent='ব্যাকআপ ফাইল "'+a.download+'" ডাউনলোড ফোল্ডারে গেছে। এটা WhatsApp-এ পাঠিয়ে অন্য ফোনে "ব্যাকআপ দিন" চাপুন।'});
+let restoreData=null;
+$('bkin').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const D=j&&j.data;
+if(!D||!D.settings||!D.sec||typeof D.sec!=='object'||!D.settings.layout)throw 0;
+restoreData=D;panel='restore';renderPanel();window.scrollTo(0,0)}catch(x){$('bkmsg').textContent='এই ফাইলটা স্টক খাতার ব্যাকআপ নয়। সঠিক ফাইল বেছে নিন।'}};r.readAsText(f)});
+document.addEventListener('click',e=>{
+if(e.target.closest('#dorestore')&&restoreData){localStorage.setItem('stockApp',JSON.stringify(restoreData));try{sessionStorage.removeItem('stockUnlocked')}catch(x){}location.reload()}
+if(e.target.closest('#norestore')){restoreData=null;panel='';renderPanel()}});
+}
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){})}</script>
+</body>
+</html>
