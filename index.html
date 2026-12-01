@@ -94,7 +94,35 @@ nav.bot{position:fixed;left:0;right:0;bottom:0;display:flex;overflow-x:auto;back
 .err{color:var(--badink);font-size:14px;min-height:20px;margin:8px 0 0}
 .lk{background:transparent;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:10px;height:44px;padding:0 10px;font-size:15px;white-space:nowrap}
 .lk[hidden]{display:none}
-@media(min-width:900px){
+#orderView{padding:0 12px 20px}
+.otabs{display:flex;gap:8px;margin:12px 0}
+.otab{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.otab.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc);font-weight:600}
+.thr{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.thr input{width:70px;height:44px;border:2px solid var(--acc);border-radius:10px;text-align:center;font-size:18px;font-weight:600;background:var(--bg)}
+.og{margin:16px 0 6px;font-weight:600;color:var(--head)}
+.ot{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ot th{position:static}
+.ot td{padding:0 8px;height:48px}
+.ot td.lw{color:var(--badink);font-weight:600;text-align:right;white-space:nowrap}
+.ot td.amt{text-align:right;white-space:nowrap}
+.ot td.qq{background:var(--room);width:80px;padding:0}
+.ot td.qq input{text-align:center;font-weight:600;color:var(--roomink)}
+.orm{border:1px solid var(--line);background:transparent;color:var(--badink);border-radius:8px;height:36px;padding:0 10px;font-size:13px;white-space:nowrap}
+.otot{display:flex;justify-content:flex-end;gap:6px;font-size:17px;margin:14px 2px;font-weight:600}
+.oacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.osrch{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);margin-top:6px}
+.ores{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.ores button{flex:none;height:36px;border-radius:8px;border:1px solid var(--acc);color:var(--acc);background:transparent;padding:0 12px}
+details.oh{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+details.oh summary{cursor:pointer;font-weight:600}
+.link{border:0;background:transparent;color:var(--acc);text-decoration:underline;padding:6px 0;font-size:14px}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block!important;color:#000;background:#fff;font:13px/1.5 "Noto Sans Bengali","Nirmala UI",sans-serif}
+#print h1{font-size:20px;text-align:center;margin:0}#print .sub2{text-align:center;margin:2px 0 12px}
+#print h3{font-size:14px;margin:12px 0 4px}#print table{width:100%;border-collapse:collapse}#print td,#print th{border:1px solid #888;padding:4px 6px;text-align:left}
+#print .r{text-align:right}#print .tot{text-align:right;font-weight:700;margin-top:10px}@page{size:A4;margin:14mm}}
+@media(min-width:900px){#orderView{padding:0 24px 24px}
 .side{display:flex;flex-direction:column;width:210px;background:var(--card);border-right:1px solid var(--line);padding:16px 10px;position:sticky;top:0;height:100vh}
 .side .nb{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;border-radius:10px;font-size:17px;min-height:48px}
 .side .nb.on{background:var(--acc-bg)}
@@ -124,6 +152,7 @@ header{padding:20px 24px}
 <div class="subs" id="subs"></div>
 <p class="warn" id="warn" hidden>এই ফোনে লেখা জমা থাকছে না। Chrome-এ খুলুন, আর কাজ শেষে "ব্যাকআপ নিন" চাপুন।</p>
 <div id="panel"></div>
+<div id="stockView">
 <div class="bar">
 <input class="search" id="q" type="search" placeholder="খুঁজুন: নাম্বার, কোম্পানি, কালার…" aria-label="খুঁজুন">
 <div class="stat" id="stat"></div>
@@ -131,15 +160,19 @@ header{padding:20px 24px}
 <div class="wrap"><table id="tbl"></table></div>
 <button class="add" id="add">+ নতুন লাইন যোগ করুন</button>
 <p class="note">"এখন আছে" নিজে থেকে হিসেব হয় (মোট − বিক্রি)। ২ পিস বা তার কম থাকলে লাল দেখাবে। লেখা নিজে থেকেই এই ফোনে সেভ হয়, ইন্টারনেট লাগে না।</p>
+</div>
+<div id="orderView" hidden></div>
 <div class="bk"><button class="btn" id="bkout">ব্যাকআপ নিন</button><label class="btn2">ব্যাকআপ দিন<input type="file" id="bkin" accept=".json,application/json,text/plain" hidden></label></div>
 <p class="note" id="bkmsg">হিসেব অন্য ফোনে নিতে: এখানে "ব্যাকআপ নিন" চাপুন, ফাইলটা WhatsApp-এ পাঠান, অন্য ফোনে "ব্যাকআপ দিন" চেপে সেই ফাইলটা বেছে নিন।</p>
 </div>
 </div>
 <nav class="bot" id="bot"></nav>
+<div id="print"></div>
 
 <script>
 {
 const ICON={
+order:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
 box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>',
 plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
 mobil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3H9zM8 6h8l1 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9z"/><path d="M12 12c-1.2 1.5-1.8 2.4-1.8 3.2a1.8 1.8 0 0 0 3.6 0c0-.8-.6-1.7-1.8-3.2z"/></svg>',
@@ -192,17 +225,74 @@ const cache=()=>{try{localStorage.setItem('stockApp',JSON.stringify(S));return t
 const d=new Date();
 $('today').textContent='আজ: '+bn(String(d.getDate()).padStart(2,'0'))+'/'+bn(String(d.getMonth()+1).padStart(2,'0'))+'/'+bn(d.getFullYear());
 
-function navHtml(){return allPages().map(p=>'<button class="nb'+(p.id===page?' on':'')+'" data-p="'+p.id+'">'+(ICON[p.id]||ICON.box)+'<span>'+esc(pageL(p.id))+'</span></button>').join('')+'<button class="nb plus" data-addpg="1">'+ICON.plus+'<span>নতুন পেজ</span></button>'}
+function navHtml(){return allPages().map(p=>'<button class="nb'+(p.id===page?' on':'')+'" data-p="'+p.id+'">'+(ICON[p.id]||ICON.box)+'<span>'+esc(pageL(p.id))+'</span></button>').join('')+'<button class="nb'+(page==='order'?' on':'')+'" data-p="order">'+ICON.order+'<span>অর্ডার বুক</span></button><button class="nb plus" data-addpg="1">'+ICON.plus+'<span>নতুন পেজ</span></button>'}
 function left(r){const t=parseFloat(r.total),s=parseFloat(r.sold)||0;if(isNaN(t))return null;return Math.round((t-s)*100)/100}
 function rowMatch(r,q){if(!q)return true;return Object.values(r).join(' ').toLowerCase().includes(q)}
 
+if(!S.order||typeof S.order!=='object')S.order={};
+const O=()=>{const o=S.order;if(typeof o.thr!=='number')o.thr=2;if(!o.lists)o.lists={};for(const k of ['week','month'])if(!o.lists[k])o.lists[k]={rm:{},add:{},qty:{}};if(!Array.isArray(o.hist))o.hist=[];if(typeof o.price!=='boolean')o.price=true;if(!o.tab)o.tab='week';return o};
+const fmtD=t=>bn(String(t.getDate()).padStart(2,'0')+'/'+String(t.getMonth()+1).padStart(2,'0')+'/'+t.getFullYear());
+const money=n=>'₹'+bn(Math.round(n).toLocaleString('en-IN'));
+function allItems(){const out=[];for(const p of allPages()){const L=S.settings.layout[p.id]||[];L.forEach((sec,i)=>{const g=pageL(p.id)+' · '+((S.settings.subs[p.id]||[])[i]||'');for(const r of (S.sec[sec]||{rows:[]}).rows){const cols=colsOf(sec);const label=cols.filter(c=>!c.n).map(c=>(r[c.k]||'').trim()).filter(Boolean).join(' · ');if(!label)continue;out.push({key:sec+'|'+r.id,g,label,left:left(r),price:parseFloat(r.price)||0})}})}return out}
+function orderList(){const o=O(),L=o.lists[o.tab];return allItems().filter(it=>L.add[it.key]||(it.left!==null&&it.left<=o.thr&&!L.rm[it.key]))}
+let oq='';
+function renderOrder(){const o=O(),L=o.lists[o.tab],items=orderList();
+let h='<div class="otabs"><button class="otab'+(o.tab==='week'?' on':'')+'" data-otab="week">সপ্তাহের অর্ডার</button><button class="otab'+(o.tab==='month'?' on':'')+'" data-otab="month">মাসের অর্ডার</button></div>';
+h+='<div class="thr">যেগুলো <input id="othr" type="number" inputmode="numeric" min="0" value="'+o.thr+'" aria-label="কম আছের সীমা"> পিস বা তার কম আছে, নিজে থেকে তালিকায় আসবে</div>';
+const groups={};items.forEach(it=>{(groups[it.g]=groups[it.g]||[]).push(it)});
+if(!items.length)h+='<p class="empty">এখন তালিকায় কোনো মাল নেই। নিচে "অন্য মাল যোগ করুন" থেকে যোগ করতে পারেন।</p>';
+for(const g in groups){h+='<p class="og">'+esc(g)+'</p><table class="ot"><thead><tr><th>মাল</th><th class="n">আছে</th><th>অর্ডার</th><th class="n">টাকা</th><th></th></tr></thead><tbody>';
+for(const it of groups[g]){const q=L.qty[it.key]||'';h+='<tr><td>'+esc(it.label)+'</td><td class="lw">'+(it.left===null?'–':bn(it.left))+'</td><td class="qq"><input data-oq="'+esc(it.key)+'" value="'+esc(q)+'" inputmode="numeric" placeholder="কত"></td><td class="amt" data-amt="'+esc(it.key)+'">'+(q&&it.price?money(q*it.price):'')+'</td><td><button class="orm" data-orm="'+esc(it.key)+'">মুছুন</button></td></tr>'}
+h+='</tbody></table>'}
+h+='<div class="otot" id="otot"></div>';
+const rmN=Object.keys(L.rm).length;if(rmN)h+='<button class="link" id="ounrm">মুছে ফেলা '+bn(rmN)+'টা মাল আবার ফিরিয়ে আনুন</button>';
+h+='<p class="og">অন্য মাল যোগ করুন</p><input class="osrch" id="osrch" type="search" placeholder="মালের নাম বা নাম্বার লিখে খুঁজুন" value="'+esc(oq)+'"><div id="ores"></div>';
+h+='<p style="margin:16px 0 8px"><label style="display:flex;align-items:center;gap:8px;font-size:15px"><input type="checkbox" id="oprice" style="width:22px;height:22px"'+(o.price?' checked':'')+'> PDF-এ দাম দেখাবে</label></p>';
+h+='<div class="oacts"><button class="btn" id="opdf">PDF বানান</button><button class="btn2" id="odone">অর্ডার দেওয়া হলো</button></div><p class="err" id="oerr"></p>';
+if(o.hist.length){h+='<p class="og">পুরোনো অর্ডার</p>';o.hist.slice().reverse().forEach((x,ri)=>{const i=o.hist.length-1-ri,t=new Date(x.at),tot=x.lines.reduce((a,l)=>a+(parseFloat(l.qty)||0)*l.price,0),pcs=x.lines.reduce((a,l)=>a+(parseFloat(l.qty)||0),0);
+h+='<details class="oh"><summary>'+fmtD(t)+' · '+(x.type==='week'?'সপ্তাহের':'মাসের')+' অর্ডার · '+bn(pcs)+' পিস'+(tot?' · '+money(tot):'')+'</summary>'+x.lines.map(l=>'<div class="ores"><span>'+esc(l.g)+' — '+esc(l.label)+'</span><b>'+(l.qty?bn(l.qty)+' পিস':'')+'</b></div>').join('')+'<button class="btn2" style="margin-top:8px" data-ohpdf="'+i+'">আবার PDF বানান</button> <button class="link" data-ohdel="'+i+'">এটা মুছুন</button></details>'})}
+$('orderView').innerHTML=h;oTotal();oSearch()}
+function oTotal(){const o=O(),L=o.lists[o.tab];let pcs=0,tot=0;for(const it of orderList()){const q=parseFloat(L.qty[it.key])||0;pcs+=q;tot+=q*it.price}const e=$('otot');if(e)e.textContent='মোট: '+bn(pcs)+' পিস'+(tot?' · '+money(tot):'')}
+function oSearch(){const box=$('ores');if(!box)return;const q=oq.trim().toLowerCase();if(!q){box.innerHTML='';return}
+const inL=new Set(orderList().map(x=>x.key));const m=allItems().filter(it=>!inL.has(it.key)&&(it.g+' '+it.label).toLowerCase().includes(q)).slice(0,10);
+box.innerHTML=m.length?m.map(it=>'<div class="ores"><span>'+esc(it.g)+' — '+esc(it.label)+' <small style="color:var(--mut)">(আছে '+(it.left===null?'–':bn(it.left))+')</small></span><button data-oadd="'+esc(it.key)+'">+ যোগ</button></div>').join(''):'<p class="empty">কিছু পাওয়া যায়নি</p>'}
+function printOrder(type,lines,at){const o=O(),sp=o.price,t=at?new Date(at):new Date();
+let from=new Date(t);if(type==='week')from.setDate(t.getDate()-6);else from=new Date(t.getFullYear(),t.getMonth(),1);
+const groups={};lines.forEach(l=>{(groups[l.g]=groups[l.g]||[]).push(l)});let pcs=0,tot=0;
+let h='<h1>'+esc(S.settings.shop||'দোকান')+'</h1><p class="sub2">'+(type==='week'?'সপ্তাহের':'মাসের')+' অর্ডার লিস্ট · '+fmtD(from)+' – '+fmtD(t)+'</p>';
+for(const g in groups){h+='<h3>'+esc(g)+'</h3><table><tr><th>মাল</th><th class="r">কত পিস</th>'+(sp?'<th class="r">দাম</th><th class="r">টাকা</th>':'')+'</tr>';
+for(const l of groups[g]){const q=parseFloat(l.qty)||0;pcs+=q;tot+=q*l.price;h+='<tr><td>'+esc(l.label)+'</td><td class="r">'+(q?bn(q):'')+'</td>'+(sp?'<td class="r">'+(l.price?money(l.price):'')+'</td><td class="r">'+(q&&l.price?money(q*l.price):'')+'</td>':'')+'</tr>'}h+='</table>'}
+h+='<p class="tot">মোট '+bn(pcs)+' পিস'+(sp&&tot?' · '+money(tot):'')+'</p>';
+$('print').innerHTML=h;setTimeout(()=>{try{window.print()}catch(e){$('oerr').textContent='এই ফোনে PDF বানানো যাচ্ছে না। Chrome-এ খুলে চেষ্টা করুন।'}},50)}
+function curLines(){const o=O(),L=o.lists[o.tab];return orderList().map(it=>({g:it.g,label:it.label,qty:L.qty[it.key]||'',price:it.price}))}
+document.addEventListener('click',e=>{if(page!=='order')return;const o=O(),L=o.lists[o.tab];let b;
+if(b=e.target.closest('[data-otab]')){o.tab=b.dataset.otab;cache();renderOrder();return}
+if(b=e.target.closest('[data-orm]')){const k=b.dataset.orm;delete L.add[k];L.rm[k]=1;cache();renderOrder();return}
+if(b=e.target.closest('[data-oadd]')){const k=b.dataset.oadd;delete L.rm[k];L.add[k]=1;cache();renderOrder();return}
+if(e.target.closest('#ounrm')){L.rm={};cache();renderOrder();return}
+if(e.target.closest('#opdf')){const ls=curLines();if(!ls.length){$('oerr').textContent='তালিকায় কোনো মাল নেই';return}printOrder(o.tab,ls);return}
+if(b=e.target.closest('#odone')){const ls=curLines();if(!ls.length){$('oerr').textContent='তালিকায় কোনো মাল নেই';return}
+if(!b.dataset.sure){b.dataset.sure='1';b.textContent='নিশ্চিত? আবার চাপুন';return}
+o.hist.push({at:new Date().toISOString(),type:o.tab,lines:ls});o.lists[o.tab]={rm:{},add:{},qty:{}};cache();renderOrder();return}
+if(b=e.target.closest('[data-ohpdf]')){const x=o.hist[+b.dataset.ohpdf];if(x)printOrder(x.type,x.lines,x.at);return}
+if(b=e.target.closest('[data-ohdel]')){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='নিশ্চিত? আবার চাপুন';return}o.hist.splice(+b.dataset.ohdel,1);cache();renderOrder();return}
+});
+document.addEventListener('input',e=>{if(page!=='order')return;const o=O(),L=o.lists[o.tab],t=e.target;
+if(t.dataset.oq!==undefined){const k=t.dataset.oq,v=t.value.replace(/[^\d.]/g,'');if(v)L.qty[k]=v;else delete L.qty[k];cache();const it=allItems().find(x=>x.key===k),c=document.querySelector('[data-amt="'+CSS.escape(k)+'"]');if(c&&it)c.textContent=v&&it.price?money(parseFloat(v)*it.price):'';oTotal();return}
+if(t.id==='osrch'){oq=t.value;oSearch();return}});
+document.addEventListener('change',e=>{if(page!=='order')return;const o=O(),t=e.target;
+if(t.id==='othr'){const v=parseFloat(t.value);o.thr=isNaN(v)||v<0?2:v;cache();renderOrder();return}
+if(t.id==='oprice'){o.price=t.checked;cache();return}});
 function render(){
 dirtyView=false;
-$('ttl').textContent=pageL(page)+' · '+tabs(page)[sub];
+const isO=page==='order';$('stockView').hidden=isO;$('orderView').hidden=!isO;$('gear').hidden=isO;
+if(isO){panel=''}
+$('ttl').textContent=isO?'অর্ডার বুক':pageL(page)+' · '+tabs(page)[sub];
 $('brand').textContent=(S.settings.shop||'দোকান')+' · স্টক খাতা';document.title=S.settings.shop||'স্টক খাতা';
 $('bot').innerHTML=navHtml();
 $('side').innerHTML='<p>'+esc(S.settings.shop||'স্টক খাতা')+'</p>'+navHtml();
 const sb=$('subs');
+if(isO){sb.style.display='none';sb.innerHTML='';$('brand').textContent=(S.settings.shop||'দোকান')+' · স্টক খাতা';renderPanel();renderOrder();return}
 {sb.style.display='flex';sb.innerHTML=tabs(page).map((t,i)=>'<button class="sub'+(i===sub?' on':'')+'" data-s="'+i+'">'+esc(t)+'</button>').join('')+'<button class="addsub" id="addsub">+ নতুন পেজ</button><button class="pen" id="ren" aria-label="নাম লিখুন">✎ নাম</button>'}
 
 renderPanel();renderTable();
