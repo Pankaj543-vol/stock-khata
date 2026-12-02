@@ -54,6 +54,14 @@ th.n,td.n input{text-align:right}
 th.lf{background:var(--ok);color:var(--okink)}
 th.rm{background:var(--room);color:var(--roomink)}
 td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;height:46px}
+td.fact{position:relative;box-shadow:inset 0 0 0 2px var(--acc)}
+td.fsel{background:var(--acc-bg)!important;box-shadow:inset 2px 0 0 var(--acc),inset -2px 0 0 var(--acc)}
+.fh{position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;z-index:3;touch-action:none;cursor:ns-resize;display:flex;align-items:flex-end;justify-content:flex-end}
+.fh::after{content:"";width:12px;height:12px;background:var(--acc);border:2px solid var(--card);border-radius:2px}
+.fbar{position:fixed;left:10px;right:10px;bottom:72px;z-index:20;background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.fbar[hidden]{display:none}
+.fbar input{width:80px;height:44px;border:2px solid var(--acc);border-radius:10px;text-align:center;font-size:18px;background:var(--bg)}
+@media(min-width:900px){.fbar{left:auto;right:24px;bottom:24px;max-width:460px}}
 td:last-child{border-right:0}
 td input,td select{width:100%;height:46px;border:0;background:transparent;padding:0 8px;font-size:16px;outline:none}
 td input:focus,td select:focus{background:var(--acc-bg);box-shadow:inset 0 0 0 2px var(--acc)}
@@ -168,6 +176,7 @@ header{padding:20px 24px}
 </div>
 <nav class="bot" id="bot"></nav>
 <div id="print"></div>
+<div class="fbar" id="fbar" hidden></div>
 
 <script>
 {
@@ -404,6 +413,48 @@ const h=await hash(v);if(h===S.settings.lock){try{sessionStorage.setItem('stockU
 else{$('lerr').textContent='পাসওয়ার্ড ভুল হয়েছে, আবার দিন';$('lpw').value='';$('lpw').focus()}});
 const markKnown=()=>{if(!known){known=true;gate()}};
 known=true;
+/* Excel-এর মতো টেনে কপি: শুধু একই কলাম */
+let fillSrc=null,fillDrag=null,fillUndo=null,fillTimer=null;
+const fh=document.createElement('div');fh.className='fh';fh.setAttribute('aria-label','নিচে কপি করুন');
+const visRows=()=>[...$('tbl').querySelectorAll('tbody tr[data-r]')];
+function fillClear(){document.querySelectorAll('td.fact').forEach(t=>t.classList.remove('fact'));document.querySelectorAll('td.fsel').forEach(t=>t.classList.remove('fsel'));fh.remove();fillSrc=null}
+function fillShow(el){const td=el.closest('td'),tr=el.closest('tr');if(!td||!tr)return;
+document.querySelectorAll('td.fact').forEach(t=>t.classList.remove('fact'));td.classList.add('fact');td.appendChild(fh);fillSrc={k:el.dataset.k,rid:tr.dataset.r}}
+$('tbl').addEventListener('focusin',e=>{const el=e.target.closest('input[data-k],select[data-k]');if(el)fillShow(el)});
+document.addEventListener('pointerdown',e=>{if(!fillSrc)return;if(e.target.closest('#tbl')||e.target.closest('#fbar'))return;fillClear()});
+function fillApply(ids){if(!fillSrc||!ids.length)return;const id=cur(),rows=S.sec[id].rows,src=rows.find(r=>r.id===fillSrc.rid);if(!src)return;
+const k=fillSrc.k,v=src[k]||'',undo=[];for(const rid of ids){const r=rows.find(x=>x.id===rid);if(!r||r===src)continue;undo.push({rid,old:r[k]});r[k]=v}
+if(!undo.length)return;fillUndo={id,k,list:undo};save(id);const keep=fillSrc;renderTable();
+const tr=$('tbl').querySelector('tr[data-r="'+keep.rid+'"]'),el=tr&&tr.querySelector('[data-k="'+keep.k+'"]');if(el)fillShow(el);
+fillMsg(bn(undo.length)+'টা লাইনে কপি হলো ("'+(v===''?'খালি':(k==='room'?(S.settings.rooms[+v]||v):v))+'")',true)}
+function fillMsg(t,withUndo){const b=$('fbar');b.hidden=false;b.innerHTML='<span style="flex:1">'+esc(t)+'</span>'+(withUndo?'<button class="btn2" id="fundo">আগের মতো করুন</button>':'')+'<button class="btn2" id="fclose" aria-label="বন্ধ">✕</button>';
+clearTimeout(fillTimer);fillTimer=setTimeout(()=>{b.hidden=true},10000)}
+function fillAsk(){const b=$('fbar');b.hidden=false;clearTimeout(fillTimer);
+b.innerHTML='<span>নিচের কতগুলো লাইনে কপি করবেন?</span><input id="fnum" type="number" inputmode="numeric" min="1" value="1"><button class="btn" id="fgo">কপি</button><button class="btn2" id="fclose">বাতিল</button><p class="err" id="ferr" style="width:100%;margin:0"></p>';
+setTimeout(()=>{const i=$('fnum');if(i){i.focus();i.select()}},30)}
+document.addEventListener('click',e=>{
+if(e.target.closest('#fclose')){$('fbar').hidden=true;return}
+if(e.target.closest('#fundo')&&fillUndo){const u=fillUndo,rows=S.sec[u.id].rows;for(const x of u.list){const r=rows.find(y=>y.id===x.rid);if(r){if(x.old===undefined)delete r[u.k];else r[u.k]=x.old}}fillUndo=null;save(u.id);if(cur()===u.id)renderTable();fillClear();fillMsg('আগের মতো করা হলো',false);return}
+if(e.target.closest('#fgo')){const n=parseInt($('fnum').value,10);if(!n||n<1){$('ferr').textContent='১ বা তার বেশি সংখ্যা লিখুন';return}
+const id=cur(),vis=visRows().map(t=>t.dataset.r),i=vis.indexOf(fillSrc&&fillSrc.rid);if(i<0){$('fbar').hidden=true;return}
+let ids=vis.slice(i+1,i+1+n);const need=n-ids.length;if(need>0&&!$('q').value.trim()){for(let j=0;j<need;j++){const r={id:uid()};S.sec[id].rows.push(r);ids.push(r.id)}}
+fillApply(ids);return}
+});
+document.addEventListener('keydown',e=>{if(e.target.id==='fnum'&&e.key==='Enter'){e.preventDefault();const g=$('fgo');if(g)g.click()}});
+fh.addEventListener('pointerdown',e=>{if(!fillSrc)return;e.preventDefault();e.stopPropagation();try{fh.setPointerCapture(e.pointerId)}catch(x){}
+const vis=visRows(),i=vis.findIndex(t=>t.dataset.r===fillSrc.rid);fillDrag={x:e.clientX,y:e.clientY,start:i,end:i,moved:false,vis};});
+function fillMark(){const d=fillDrag;document.querySelectorAll('td.fsel').forEach(t=>t.classList.remove('fsel'));if(d.end===d.start)return;
+const a=Math.min(d.start,d.end),b=Math.max(d.start,d.end);for(let j=a;j<=b;j++){if(j===d.start)continue;const c=d.vis[j]&&d.vis[j].querySelector('[data-k="'+fillSrc.k+'"]');if(c)c.closest('td').classList.add('fsel')}}
+let fillScroll=0;
+fh.addEventListener('pointermove',e=>{const d=fillDrag;if(!d)return;e.preventDefault();if(Math.abs(e.clientY-d.y)>6)d.moved=true;if(!d.moved)return;
+const under=document.elementFromPoint(e.clientX,e.clientY),tr=under&&under.closest&&under.closest('#tbl tbody tr[data-r]');
+if(tr){const j=d.vis.indexOf(tr);if(j>=0&&j!==d.end){d.end=j;fillMark()}}
+const H=window.innerHeight;cancelAnimationFrame(fillScroll);if(e.clientY>H-90)fillScroll=requestAnimationFrame(()=>window.scrollBy(0,14));else if(e.clientY<90)fillScroll=requestAnimationFrame(()=>window.scrollBy(0,-14))});
+function fillEnd(e){const d=fillDrag;if(!d)return;fillDrag=null;cancelAnimationFrame(fillScroll);
+if(!d.moved){fillAsk();return}
+const a=Math.min(d.start,d.end),b=Math.max(d.start,d.end),ids=[];for(let j=a;j<=b;j++)if(j!==d.start&&d.vis[j])ids.push(d.vis[j].dataset.r);
+document.querySelectorAll('td.fsel').forEach(t=>t.classList.remove('fsel'));fillApply(ids)}
+fh.addEventListener('pointerup',fillEnd);fh.addEventListener('pointercancel',()=>{fillDrag=null;document.querySelectorAll('td.fsel').forEach(t=>t.classList.remove('fsel'))});
 render();gate();
 status('এই ফোনে সেভ থাকে');
 try{localStorage.setItem('stockTest','1');localStorage.removeItem('stockTest')}catch(e){$('warn').hidden=false}
